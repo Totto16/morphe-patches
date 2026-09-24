@@ -117,6 +117,18 @@ public class MicroGSupportPatch {
             "0b6c9515afb195fac59601696ba0a7907a0b217ccf720b43148427ccf64343e7";
 
     /**
+     * Signer #1 certificate DN: CN=Unknown, OU=Totto, O=Unknown, L=Unknown, ST=Unknown, C=IT
+     * Signer #1 certificate SHA-256 digest: 61e8598753e738337c4b5199ad7893b88a3ca41ac71cec03a3dbf1ee0c1acad0
+     * Signer #1 certificate SHA-1 digest: 01c7cde66ccb7a0503deb717323f404b69de795f
+     * Signer #1 certificate MD5 digest: 5e5c473bdc23ef65934546112991feb4
+     * 
+     * SHA-256 digest of the signing certificate used by my(Totto's) signed MicroG-RE releases.
+     * Verified against the APKs inside F-droid (7.1.1).
+     */
+    private static final String FDROID_MICROG_SIGNING_CERT_SHA256 =
+            "61e8598753e738337c4b5199ad7893b88a3ca41ac71cec03a3dbf1ee0c1acad0";
+
+    /**
      * Morphe MicroG settings activity. It checks for updates and shows its own update dialog
      * when started with {@link #MICROG_EXTRA_CHECK_UPDATE}.
      */
@@ -757,11 +769,16 @@ public class MicroGSupportPatch {
     }
 
     private static boolean matchesAnySigningCert(@Nullable Signature[] signatures) {
+        String[] validSignatures = {MicroGSupportPatch.OFFICIAL_MICROG_SIGNING_CERT_SHA256, MicroGSupportPatch.FDROID_MICROG_SIGNING_CERT_SHA256};
+
         if (signatures == null) return false;
+
         for (Signature signature : signatures) {
-            if (MicroGSupportPatch.OFFICIAL_MICROG_SIGNING_CERT_SHA256.equalsIgnoreCase(
-                    HashUtils.toHex(HashUtils.hash(HashUtils.SHA_256, signature.toByteArray())))) {
-                return true;
+            for (String validSignature : validSignatures) {
+                if (validSignature.equalsIgnoreCase(
+                         HashUtils.toHex(HashUtils.hash(HashUtils.SHA_256,signature.toByteArray())))) {
+                    return true;
+                }
             }
         }
         return false;
@@ -1072,6 +1089,7 @@ public class MicroGSupportPatch {
         //noinspection SwitchStatementWithTooFewBranches
         return switch (getGmsCoreVendorGroupId()) {
             case "app.morphe" -> "https://morphe.software/microg";
+            case "app.revanced" -> "https://morphe.software/microg";
             default -> getGmsCoreVendorGroupId() + ".android.gms";
         };
     }
